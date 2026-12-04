@@ -1,8 +1,8 @@
 # Sistem Informasi Antrean Puskesmas Purwokerto - Backend dan Frontend
 
-Backend REST API untuk aplikasi Sistem Informasi Antrean dan Pelayanan Puskesmas Purwokerto yang dibangun menggunakan **NestJS** dengan struktur **MVC** dan penyimpanan data sementara (*in-memory array*). Terhubung langsung dengan frontend React + Vite.
+Backend REST API untuk aplikasi Sistem Informasi Antrean dan Pelayanan Puskesmas Purwokerto yang dibangun menggunakan **NestJS** dengan struktur **MVC** serta basis data **PostgreSQL** dan **Prisma ORM** untuk penyimpanan data permanen. Terhubung langsung dengan frontend React + Vite.
 
-Dibuat untuk memenuhi **Tugas 9 PPW: NestJS Dasar + Struktur MVC**.
+Dibuat untuk memenuhi **Tugas 9 dan Tugas 10 PPW: NestJS + PostgreSQL + Prisma ORM**.
 
 ---
 
@@ -18,7 +18,8 @@ Base URL: `http://localhost:3000/patients`
 
 | Method | Endpoint | Keterangan |
 |---|---|---|
-| `GET` | `/patients` | Menampilkan seluruh data antrean pasien |
+| `GET` | `/patients` | Menampilkan seluruh data antrean pasien (mendukung filter `?status=` dan `?poli=`) |
+| `GET` | `/patients/stats` | Menampilkan statistik jumlah pasien berdasarkan status antrean |
 | `GET` | `/patients/:id` | Menampilkan detail pasien berdasarkan ID antrean |
 | `POST` | `/patients` | Mendaftarkan pasien baru (validasi DTO dan cek duplikasi NIK) |
 | `PATCH` | `/patients/:id` | Mengubah data atau status pemeriksaan pasien berdasarkan ID |
@@ -30,8 +31,9 @@ Base URL: `http://localhost:3000/patients`
 
 ## Fitur Implementasi Backend
 
-1. **Entity (`Patient`)**: Merepresentasikan struktur data pasien dengan field `id`, `nomorAntrean`, `nama`, `nik`, `email`, `telepon`, `alamat`, `jenisKelamin`, `tanggalLahir`, `poli`, `keluhan`, `waktuDaftar`, `status`, `aktif`, dan `createdAt`.
-2. **Service (`PatientsService`)**: Mengimplementasikan operasi CRUD lengkap (`create`, `findAll`, `findOne`, `update`, `remove`) menggunakan *in-memory array*.
+1. **Entity dan Model Prisma (`Patient`)**: Merepresentasikan struktur data pasien pada `prisma/schema.prisma` dengan field `id`, `nomorAntrean`, `nama`, `nik`, `email`, `telepon`, `alamat`, `jenisKelamin`, `tanggalLahir`, `poli`, `keluhan`, `waktuDaftar`, `status`, `aktif`, dan `createdAt`.
+2. **PrismaService (`PrismaModule`)**: Provider koneksi basis data PostgreSQL menggunakan `PrismaClient` yang terhubung langsung ke `PatientsService`.
+3. **Service (`PatientsService`)**: Mengimplementasikan operasi CRUD lengkap (`create`, `findAll`, `findOne`, `update`, `remove`) serta statistik (`getStats`) dan filter `where` menggunakan Prisma Client.
 3. **Controller (`PatientsController`)**: Menyediakan seluruh HTTP method (`GET`, `POST`, `PATCH`, `DELETE`) dengan *dependency injection* ke `PatientsService`.
 4. **DTO dan Validasi (`class-validator`)**: Menggunakan `CreatePatientDto` dan `UpdatePatientDto` serta `ValidationPipe` global pada `main.ts`.
 5. **Exception Handling**: Menangani skenario error menggunakan `NotFoundException` (data tidak ditemukan), `ConflictException` (NIK duplikat pada antrean aktif), dan `BadRequestException` (validasi input atau transisi status tidak valid).
@@ -40,16 +42,29 @@ Base URL: `http://localhost:3000/patients`
 
 ## Cara Menjalankan
 
-### 1. Menjalankan Backend (NestJS)
+### 1. Menjalankan Database PostgreSQL (Docker)
+
+```bash
+docker run -d --name puskesmas-postgres -e POSTGRES_USER=puskesmas -e POSTGRES_PASSWORD=puskesmas_password -e POSTGRES_DB=puskesmas_purwokerto -p 5432:5432 -v postgres_data:/var/lib/postgresql/data --restart unless-stopped postgres:16-alpine
+```
+
+Salin konfigurasi environment pada backend:
+
+```bash
+cp backend/.env.example backend/.env
+```
+
+### 2. Menjalankan Backend (NestJS + Prisma)
 
 ```bash
 cd backend
 npm install
+npx prisma migrate dev
 npm run start:dev
 ```
 *Backend berjalan di port `3000`. Pengujian endpoint dapat menggunakan file `backend/requests.http`.*
 
-### 2. Menjalankan Frontend (React + Vite)
+### 3. Menjalankan Frontend (React + Vite)
 
 ```bash
 cd frontend
@@ -58,7 +73,7 @@ npm run dev
 ```
 *Frontend berjalan di port `5173` dan terhubung ke `http://localhost:3000/patients`.*
 
-### 3. Mengakses Halaman Petugas (Dashboard Manajemen Antrean)
+### 4. Mengakses Halaman Petugas (Dashboard Manajemen Antrean)
 
 Aplikasi frontend menggunakan navigasi berbasis state pada alamat `http://localhost:5173`. Untuk membuka halaman petugas:
 
@@ -123,3 +138,9 @@ Berikut adalah tangkapan layar implementasi kode dan pengujian yang tersimpan pa
 
 ### 10. Integrasi Frontend dan Backend
 ![Integrasi Frontend dan Backend](docs/screenshots/10-integrasi-frontend-backend.png)
+
+### 11. Tampilan Desktop Aplikasi
+![Tampilan Desktop](docs/screenshots/11-tampilan-desktop.png)
+
+### 12. Tampilan Mobile Aplikasi
+![Tampilan Mobile](docs/screenshots/12-tampilan-mobile.png)
