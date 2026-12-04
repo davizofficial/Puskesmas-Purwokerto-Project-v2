@@ -4,11 +4,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service.js';
 import { CreatePatientDto } from './dto/create-patient.dto.js';
 import { UpdatePatientDto } from './dto/update-patient.dto.js';
-import { Patient } from './entities/patient.entity.js';
 
-const createInitialPatients = (): Patient[] => [
+const INITIAL_PATIENTS = [
   {
     id: 'PS-1042',
     nomorAntrean: 1,
@@ -81,10 +81,9 @@ const createInitialPatients = (): Patient[] => [
 
 @Injectable()
 export class PatientsService {
-  private patients: Patient[] = createInitialPatients();
-  private sequenceCounter = 1046;
+  constructor(private readonly prisma: PrismaService) {}
 
-  private normalizeGender(gender: string): 'Laki-laki' | 'Perempuan' {
+  private normalizeGender(gender: string): string {
     return gender.toLowerCase() === 'perempuan' ? 'Perempuan' : 'Laki-laki';
   }
 
@@ -95,69 +94,80 @@ export class PatientsService {
     return `${jam}:${menit} WIB`;
   }
 
-  create(createPatientDto: CreatePatientDto): Patient {
-    const duplicateActive = this.patients.find(
-      (p) => p.nik === createPatientDto.nik && p.status !== 'Selesai',
-    );
+  async create(createPatientDto: CreatePatientDto) {
+    const duplicateActive = await this.prisma.patient.findFirst({
+      where: {
+        nik: createPatientDto.nik,
+        status: { not: 'Selesai' },
+      },
+    });
+
     if (duplicateActive) {
       throw new ConflictException(
         `Pasien dengan NIK ${createPatientDto.nik} masih terdaftar dalam antrean aktif (${duplicateActive.id}).`,
       );
     }
 
-    const nextId = `PS-${this.sequenceCounter++}`;
-    const nextNomor =
-      this.patients.length > 0
-        ? Math.max(...this.patients.map((p) => p.nomorAntrean)) + 1
-        : 1;
+    const lastPatient = await this.prisma.patient.findFirst({
+      orderBy: { nomorAntrean: 'desc' },
+    });
 
-    const newPatient: Patient = {
-      id: nextId,
-      nomorAntrean: nextNomor,
-      nama: createPatientDto.nama.trim(),
-      nik: createPatientDto.nik.trim(),
-      email: createPatientDto.email?.trim() || undefined,
-      telepon: createPatientDto.telepon.trim(),
-      alamat: createPatientDto.alamat.trim(),
-      jenisKelamin: this.normalizeGender(createPatientDto.jenisKelamin),
-      tanggalLahir: createPatientDto.tanggalLahir,
-      poli: createPatientDto.poli,
-      keluhan:
-        createPatientDto.keluhan?.trim() ||
-        'Pemeriksaan umum dan konsultasi dokter',
-      waktuDaftar: this.formatWaktuSekarang(),
-      status: createPatientDto.status ?? 'Menunggu',
-      aktif: createPatientDto.aktif ?? true,
-      createdAt: new Date(),
-    };
+    const nextNomor = lastPatient ? lastPatient.nomorAntrean + 1 : 1;
+    const nextId = `PS-${1041 + nextNomor}`;
 
-    this.patients.unshift(newPatient);
-    return newPatient;
+    return this.prisma.patient.create({
+      data: {
+        id: nextId,
+        nomorAntrean: nextNomor,
+        nama: createPatientDto.nama.trim(),
+        nik: createPatientDto.nik.trim(),
+        email: createPatientDto.email?.trim() || null,
+        telepon: createPatientDto.telepon.trim(),
+        alamat: createPatientDto.alamat.trim(),
+        jenisKelamin: this.normalizeGender(createPatientDto.jenisKelamin),
+        tanggalLahir: createPatientDto.tanggalLahir,
+        poli: createPatientDto.poli,
+        keluhan:
+          createPatientDto.keluhan?.trim() ||
+          'Pemeriksaan umum dan konsultasi dokter',
+        waktuDaftar: this.formatWaktuSekarang(),
+        status: createPatientDto.status ?? 'Menunggu',
+        aktif: createPatientDto.aktif ?? true,
+      },
+    });
   }
 
-  findAll(): Patient[] {
-    return this.patients;
+  async findAll(status?: string, poli?: string) {
+    const where: { status?: string; poli?: string } = {};
+    if (status) {
+      where.status = status;
+    }
+    if (poli) {
+      where.poli = poli;
+    }
+
+    return this.prisma.patient.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+    });
   }
 
-  findOne(id: string): Patient {
-    const patient = this.patients.find((p) => p.id === id);
+  async findOne(id: string) {
+    const patient = await this.prisma.patient.findUnique({
+      where: { id },
+    });
+
     if (!patient) {
       throw new NotFoundException(
         `Data pasien dengan nomor antrean ${id} tidak ditemukan.`,
       );
     }
+
     return patient;
   }
 
-  update(id: string, updatePatientDto: UpdatePatientDto): Patient {
-    const index = this.patients.findIndex((p) => p.id === id);
-    if (index === -1) {
-      throw new NotFoundException(
-        `Data pasien dengan nomor antrean ${id} tidak ditemukan.`,
-      );
-    }
-
-    const existing = this.patients[index];
+  async update(id: string, updatePatientDto: UpdatePatientDto) {
+    const existing = await this.findOne(id);
 
     if (existing.status === 'Selesai' && updatePatientDto.status === 'Menunggu') {
       throw new BadRequestException(
@@ -166,12 +176,14 @@ export class PatientsService {
     }
 
     if (updatePatientDto.nik && updatePatientDto.nik !== existing.nik) {
-      const nikUsed = this.patients.find(
-        (p) =>
-          p.id !== id &&
-          p.nik === updatePatientDto.nik &&
-          p.status !== 'Selesai',
-      );
+      const nikUsed = await this.prisma.patient.findFirst({
+        where: {
+          id: { not: id },
+          nik: updatePatientDto.nik,
+          status: { not: 'Selesai' },
+        },
+      });
+
       if (nikUsed) {
         throw new ConflictException(
           `NIK ${updatePatientDto.nik} sudah digunakan pada antrean aktif lain.`,
@@ -181,46 +193,65 @@ export class PatientsService {
 
     const updatedStatus = updatePatientDto.status ?? existing.status;
 
-    const updated: Patient = {
-      ...existing,
-      ...updatePatientDto,
-      jenisKelamin: updatePatientDto.jenisKelamin
-        ? this.normalizeGender(updatePatientDto.jenisKelamin)
-        : existing.jenisKelamin,
-      status: updatedStatus,
-      aktif:
-        updatePatientDto.aktif !== undefined
-          ? updatePatientDto.aktif
-          : updatedStatus !== 'Selesai',
-    };
-
-    this.patients[index] = updated;
-    return updated;
+    return this.prisma.patient.update({
+      where: { id },
+      data: {
+        ...updatePatientDto,
+        jenisKelamin: updatePatientDto.jenisKelamin
+          ? this.normalizeGender(updatePatientDto.jenisKelamin)
+          : existing.jenisKelamin,
+        status: updatedStatus,
+        aktif:
+          updatePatientDto.aktif !== undefined
+            ? updatePatientDto.aktif
+            : updatedStatus !== 'Selesai',
+      },
+    });
   }
 
-  remove(id: string): { message: string; deleted: Patient } {
-    const index = this.patients.findIndex((p) => p.id === id);
-    if (index === -1) {
-      throw new NotFoundException(
-        `Data pasien dengan nomor antrean ${id} tidak ditemukan.`,
-      );
-    }
+  async remove(id: string) {
+    const existing = await this.findOne(id);
 
-    const [deleted] = this.patients.splice(index, 1);
+    await this.prisma.patient.delete({
+      where: { id },
+    });
+
     return {
-      message: `Data pasien ${id} (${deleted.nama}) berhasil dihapus.`,
-      deleted,
+      message: `Data pasien ${id} (${existing.nama}) berhasil dihapus.`,
+      deleted: existing,
     };
   }
 
-  clearAll(): { message: string } {
-    this.patients = [];
+  async getStats() {
+    const total = await this.prisma.patient.count();
+    const menunggu = await this.prisma.patient.count({
+      where: { status: 'Menunggu' },
+    });
+    const sedangDiperiksa = await this.prisma.patient.count({
+      where: { status: 'Sedang Diperiksa' },
+    });
+    const selesai = await this.prisma.patient.count({
+      where: { status: 'Selesai' },
+    });
+
+    return {
+      total,
+      menunggu,
+      sedangDiperiksa,
+      selesai,
+    };
+  }
+
+  async clearAll() {
+    await this.prisma.patient.deleteMany();
     return { message: 'Seluruh data antrean pasien telah dikosongkan.' };
   }
 
-  resetSampleData(): Patient[] {
-    this.patients = createInitialPatients();
-    this.sequenceCounter = 1046;
-    return this.patients;
+  async resetSampleData() {
+    await this.prisma.patient.deleteMany();
+    await this.prisma.patient.createMany({
+      data: INITIAL_PATIENTS,
+    });
+    return this.findAll();
   }
 }
