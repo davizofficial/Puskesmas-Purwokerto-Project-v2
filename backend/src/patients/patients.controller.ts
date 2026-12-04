@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { PatientsService } from './patients.service.js';
 import { CreatePatientDto } from './dto/create-patient.dto.js';
@@ -25,9 +26,14 @@ export class PatientsController {
     return this.patientsService.resetSampleData();
   }
 
+  @Get('stats')
+  getStats() {
+    return this.patientsService.getStats();
+  }
+
   @Get()
-  findAll() {
-    return this.patientsService.findAll();
+  findAll(@Query('status') status?: string, @Query('poli') poli?: string) {
+    return this.patientsService.findAll(status, poli);
   }
 
   @Get(':id')
