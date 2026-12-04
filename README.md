@@ -155,3 +155,15 @@ Dokumentasi migrasi basis data ke PostgreSQL menggunakan Prisma ORM, penyimpanan
 
 ### 3. Basis Data PostgreSQL melalui Prisma Studio
 ![Prisma Studio Database](docs/screenshots/13-prisma-studio-database.png)
+
+### 4. Migrasi Awal Database (`npx prisma migrate dev`)
+![Migrasi Prisma](docs/screenshots/14-prisma-migrate.png)
+
+### 5. Skema Prisma dan PrismaService
+![Skema Prisma dan PrismaService](docs/screenshots/15-prisma-schema-dan-service.png)
+
+### 6. PatientsService dengan Prisma Client dan Query Lanjutan
+![PatientsService Prisma](docs/screenshots/16-patients-service-prisma.png)
+
+### 7. Pengujian Persistensi Data Setelah Restart Server dan Endpoint Statistik
+![Uji Persistensi dan Statistik](docs/screenshots/17-uji-persistensi-dan-stats.png)
