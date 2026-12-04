@@ -1,0 +1,26 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Patient {
+  id           String   @id
+  nomorAntrean Int
+  nama         String
+  nik          String
+  email        String?
+  telepon      String
+  alamat       String
+  jenisKelamin String
+  tanggalLahir String
+  poli         String
+  keluhan      String
+  waktuDaftar  String
+  status       String   @default("Menunggu")
+  aktif        Boolean  @default(true)
+  createdAt    DateTime @default(now())
+}
