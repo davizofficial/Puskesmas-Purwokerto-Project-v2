@@ -1,14 +1,16 @@
 # Sistem Informasi Antrean Puskesmas Purwokerto - Backend dan Frontend
 
-Backend REST API untuk aplikasi Sistem Informasi Antrean dan Pelayanan Puskesmas Purwokerto yang dibangun menggunakan **NestJS** dengan struktur **MVC** serta basis data **PostgreSQL** dan **Prisma ORM** untuk penyimpanan data permanen. Terhubung langsung dengan frontend React + Vite.
+Aplikasi web fullstack Sistem Informasi Antrean dan Pelayanan Puskesmas Purwokerto yang dibangun menggunakan **NestJS** dengan struktur **MVC**, basis data **PostgreSQL**, dan **Prisma ORM** pada sisi backend, serta **React + Vite + Tailwind CSS** pada sisi frontend.
 
-Dibuat untuk memenuhi **Tugas 9 dan Tugas 10 PPW: NestJS + PostgreSQL + Prisma ORM**.
+Repository ini melanjutkan pengembangan dari Tugas Pekan 9 ke Tugas Pekan 10:
+- **Arsip Versi Pekan 9 (In-Memory Array)**: tersedia pada git tag `pekan-9`
+- **Versi Terbaru Pekan 10 (PostgreSQL + Prisma ORM)**: tersedia pada branch `main`
 
 ---
 
 ## Deskripsi Proyek
 
-Aplikasi ini mengelola data utama berupa entitas **Pasien** (`Patient`) untuk kebutuhan pendaftaran antrean baru, pemantauan status pemeriksaan pasien secara langsung, serta manajemen antrean oleh petugas medis (memanggil pasien, menyelesaikan pemeriksaan, dan menghapus data antrean).
+Aplikasi ini mengelola data utama berupa entitas **Pasien** (`Patient`) untuk kebutuhan pendaftaran antrean baru, pemantauan status pemeriksaan pasien secara langsung, statistik antrean, serta manajemen antrean oleh petugas medis (memanggil pasien, menyelesaikan pemeriksaan, dan menghapus data antrean) dengan penyimpanan data permanen pada PostgreSQL.
 
 ---
 
@@ -85,9 +87,9 @@ Aplikasi frontend menggunakan navigasi berbasis state pada alamat `http://localh
 
 ---
 
-## Dokumentasi Screenshot
+## Dokumentasi Pekan 9: NestJS Dasar dan Struktur MVC
 
-Berikut adalah tangkapan layar implementasi kode dan pengujian yang tersimpan pada folder `docs/screenshots/`:
+Dokumentasi implementasi REST API NestJS dengan penyimpanan *in-memory array* (arsip kode pada tag `pekan-9`):
 
 ### 1. Patient Entity
 ![Patient Entity](docs/screenshots/01-patient-entity.png.png)
@@ -139,8 +141,17 @@ Berikut adalah tangkapan layar implementasi kode dan pengujian yang tersimpan pa
 ### 10. Integrasi Frontend dan Backend
 ![Integrasi Frontend dan Backend](docs/screenshots/10-integrasi-frontend-backend.png)
 
-### 11. Tampilan Desktop Aplikasi
+---
+
+## Dokumentasi Pekan 10: REST API, PostgreSQL, dan Prisma ORM
+
+Dokumentasi migrasi basis data ke PostgreSQL menggunakan Prisma ORM, penyimpanan permanen, serta tampilan responsif desktop dan mobile:
+
+### 1. Tampilan Desktop Aplikasi
 ![Tampilan Desktop](docs/screenshots/11-tampilan-desktop.png)
 
-### 12. Tampilan Mobile Aplikasi
+### 2. Tampilan Mobile Aplikasi
 ![Tampilan Mobile](docs/screenshots/12-tampilan-mobile.png)
+
+### 3. Basis Data PostgreSQL melalui Prisma Studio
+![Prisma Studio Database](docs/screenshots/13-prisma-studio-database.png)
