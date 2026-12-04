@@ -34,9 +34,9 @@ Base URL: `http://localhost:3000/patients`
 1. **Entity dan Model Prisma (`Patient`)**: Merepresentasikan struktur data pasien pada `prisma/schema.prisma` dengan field `id`, `nomorAntrean`, `nama`, `nik`, `email`, `telepon`, `alamat`, `jenisKelamin`, `tanggalLahir`, `poli`, `keluhan`, `waktuDaftar`, `status`, `aktif`, dan `createdAt`.
 2. **PrismaService (`PrismaModule`)**: Provider koneksi basis data PostgreSQL menggunakan `PrismaClient` yang terhubung langsung ke `PatientsService`.
 3. **Service (`PatientsService`)**: Mengimplementasikan operasi CRUD lengkap (`create`, `findAll`, `findOne`, `update`, `remove`) serta statistik (`getStats`) dan filter `where` menggunakan Prisma Client.
-3. **Controller (`PatientsController`)**: Menyediakan seluruh HTTP method (`GET`, `POST`, `PATCH`, `DELETE`) dengan *dependency injection* ke `PatientsService`.
-4. **DTO dan Validasi (`class-validator`)**: Menggunakan `CreatePatientDto` dan `UpdatePatientDto` serta `ValidationPipe` global pada `main.ts`.
-5. **Exception Handling**: Menangani skenario error menggunakan `NotFoundException` (data tidak ditemukan), `ConflictException` (NIK duplikat pada antrean aktif), dan `BadRequestException` (validasi input atau transisi status tidak valid).
+4. **Controller (`PatientsController`)**: Menyediakan seluruh HTTP method (`GET`, `POST`, `PATCH`, `DELETE`) dengan *dependency injection* ke `PatientsService`.
+5. **DTO dan Validasi (`class-validator`)**: Menggunakan `CreatePatientDto` dan `UpdatePatientDto` serta `ValidationPipe` global pada `main.ts`.
+6. **Exception Handling**: Menangani skenario error menggunakan `NotFoundException` (data tidak ditemukan), `ConflictException` (NIK duplikat pada antrean aktif), dan `BadRequestException` (validasi input atau transisi status tidak valid).
 
 ---
 
