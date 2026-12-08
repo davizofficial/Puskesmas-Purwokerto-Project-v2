@@ -148,22 +148,29 @@ Dokumentasi implementasi REST API NestJS dengan penyimpanan *in-memory array* (a
 Dokumentasi migrasi basis data ke PostgreSQL menggunakan Prisma ORM, penyimpanan permanen, serta tampilan responsif desktop dan mobile:
 
 ### 1. Tampilan Desktop Aplikasi
+Tampilan antarmuka web Puskesmas Purwokerto pada ukuran layar desktop (`1440x900`).
 ![Tampilan Desktop](docs/screenshots/11-tampilan-desktop.png)
 
 ### 2. Tampilan Mobile Aplikasi
+Tampilan responsif antarmuka web Puskesmas Purwokerto pada ukuran layar mobile (`390x844`).
 ![Tampilan Mobile](docs/screenshots/12-tampilan-mobile.png)
 
 ### 3. Basis Data PostgreSQL melalui Prisma Studio
+Tampilan tabel `Patient` pada basis data PostgreSQL menggunakan `npx prisma studio`.
 ![Prisma Studio Database](docs/screenshots/13-prisma-studio-database.png)
 
 ### 4. Migrasi Awal Database (`npx prisma migrate dev`)
+Hasil terminal eksekusi migrasi Prisma (`npx prisma migrate dev` / `npx prisma migrate status`) yang menunjukkan skema database telah sinkron.
 ![Migrasi Prisma](docs/screenshots/14-prisma-migrate.png)
 
 ### 5. Skema Prisma dan PrismaService
+Tangkapan layar kode `backend/prisma/schema.prisma` dan `backend/src/prisma/prisma.service.ts` di editor.
 ![Skema Prisma dan PrismaService](docs/screenshots/15-prisma-schema-dan-service.png)
 
 ### 6. PatientsService dengan Prisma Client dan Query Lanjutan
+Tangkapan layar kode `backend/src/patients/patients.service.ts` yang menggunakan `this.prisma.patient` untuk operasi CRUD dan statistik `count`.
 ![PatientsService Prisma](docs/screenshots/16-patients-service-prisma.png)
 
 ### 7. Pengujian Persistensi Data Setelah Restart Server dan Endpoint Statistik
+Tangkapan layar pengujian `GET /patients/stats` dan `GET /patients` melalui REST Client (`backend/requests.http`) atau terminal setelah server NestJS di-restart untuk membuktikan data tersimpan permanen di PostgreSQL.
 ![Uji Persistensi dan Statistik](docs/screenshots/17-uji-persistensi-dan-stats.png)
