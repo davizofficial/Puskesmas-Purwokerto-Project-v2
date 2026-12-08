@@ -113,6 +113,35 @@ Tangkapan layar kode `backend/prisma/schema.prisma` dan `backend/src/prisma/pris
 Tangkapan layar kode `backend/src/patients/patients.service.ts` yang menggunakan `this.prisma.patient` untuk operasi CRUD dan statistik `count`.
 ![PatientsService Prisma](docs/screenshots/16-patients-service-prisma.png)
 
-### 7. Pengujian Persistensi Data Setelah Restart Server dan Endpoint Statistik
-Tangkapan layar pengujian `GET /patients/stats` dan `GET /patients` melalui REST Client (`backend/requests.http`) atau terminal setelah server NestJS di-restart untuk membuktikan data tersimpan permanen di PostgreSQL.
-![Uji Persistensi dan Statistik](docs/screenshots/17-uji-persistensi-dan-stats.png)
+### 7. Pengujian CRUD, Persistensi Data, dan Endpoint Statistik (REST Client)
+Tangkapan layar pengujian seluruh endpoint REST API yang terhubung ke PostgreSQL melalui `backend/requests.http`:
+
+#### a. GET Seluruh Data Pasien
+![GET Seluruh Data Pasien](docs/screenshots/17-get-api-0.png)
+
+#### b. GET Filter Pasien Berdasarkan Status (`where`)
+![GET Filter Status Menunggu](docs/screenshots/17-get-api-menunggu.png)
+
+#### c. GET Statistik Jumlah Pasien (`count`)
+![GET Statistik Jumlah Pasien](docs/screenshots/17-get-status-jumlah-pasien.png)
+
+#### d. GET Detail Pasien Berdasarkan ID
+![GET Detail Pasien](docs/screenshots/17-get-id-pasien.png)
+
+#### e. POST Tambah Pasien Baru ke PostgreSQL
+![POST Tambah Pasien](docs/screenshots/17-post-tambah-pasien.png)
+
+#### f. PATCH Ubah Status Pasien
+![PATCH Ubah Status Pasien](docs/screenshots/17-patch-ubah-status-pasien.png)
+
+#### g. DELETE Hapus Data Pasien
+![DELETE Hapus Pasien](docs/screenshots/17-hapus-pasien.png)
+
+#### h. Uji Validasi DTO (400 Bad Request)
+![Uji Validasi DTO 400](docs/screenshots/17-uji-validasi-DTO-400.png)
+
+#### i. Uji Exception Handling NotFoundException (404 Not Found)
+![Uji NotFoundException 404](docs/screenshots/17-uji-exception-handling.png)
+
+#### j. Uji Exception Handling ConflictException (409 Conflict - NIK Duplikat)
+![Uji ConflictException 409](docs/screenshots/17-uji-exception-handling-409.png)
